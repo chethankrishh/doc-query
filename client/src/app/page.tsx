@@ -10,10 +10,13 @@ export default function HomePage() {
           A private workspace for asking questions and finding answers grounded in your PDFs.
           Authentication and document workflows are coming in the next phases.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-600">
-          <span className="rounded-full bg-slate-100 px-3 py-1.5">Next.js interface</span>
-          <span className="rounded-full bg-slate-100 px-3 py-1.5">Express API</span>
-          <span className="rounded-full bg-slate-100 px-3 py-1.5">PostgreSQL + pgvector</span>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="/register" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+            Create account
+          </a>
+          <a href="/login" className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            Sign in
+          </a>
         </div>
       </section>
     </main>

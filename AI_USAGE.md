@@ -2,7 +2,7 @@
 
 ## Tools used
 
-- OpenAI Codex for workspace inspection, architecture planning, and Phase 1 scaffolding.
+- OpenAI Codex for workspace inspection, architecture planning, and Phase 1/2 implementation.
 - Web research to check current framework release information and Gemini/Neon plan details.
 
 ## Main instructions
@@ -13,4 +13,4 @@
 
 ## Incorrect advice or generated code
 
-No specific incorrect generated code or advice has been identified so far. Add an entry here if a later review or run reveals a concrete mistake, including how it was caught and corrected.
+During Phase 2, the first migration-runner draft used `import.meta.url` to locate SQL files while the server TypeScript project compiles as CommonJS. TypeScript caught this with TS1470 during typechecking. The runner now resolves the migration directory from the server workspace's current working directory, matching how the npm workspace script runs. The typecheck then passed.

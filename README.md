@@ -2,7 +2,7 @@
 
 Docquery is a document question-answering MVP. Users will be able to upload PDFs, ask natural-language questions, and receive answers grounded in retrieved passages with source page citations.
 
-The project is being built incrementally for a 48-hour take-home assignment. This repository currently contains **Phase 1 setup only**: a Next.js frontend shell, an Express API health route, and workspace configuration. Authentication, persistence, uploads, embeddings, and chat are not implemented yet.
+The project is being built incrementally for a 48-hour take-home assignment. Phase 1 setup and Phase 2 authentication are implemented. The app currently supports account registration, login/logout, a protected dashboard, PostgreSQL migrations, and an owner-scoped document list endpoint. PDF uploads, embeddings, and chat are not implemented yet.
 
 ## Planned stack
 
@@ -21,12 +21,12 @@ The `client/` and `server/` folders are separate npm workspaces. The browser cal
 
 - Node.js 22.18 or newer (the current server runtime is Node.js 26).
 - npm.
-- PostgreSQL with the `vector` extension for the database phase.
+- PostgreSQL with the `vector` extension. The database role must be allowed to create the extension during the initial migration.
 - A Gemini API key for embedding and answer generation phases.
 
 ## Setup
 
-1. Copy `.env.example` to `.env` for the backend configuration and set `DATABASE_URL`, `JWT_SECRET`, and `GEMINI_API_KEY` when those phases are implemented.
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` and a new random `JWT_SECRET` (at least 32 characters). Set the Gemini key when the RAG phase is implemented.
 2. Copy `client/.env.example` to `client/.env.local` for the browser API URL.
 3. Install dependencies from the repository root:
 
@@ -34,15 +34,23 @@ The `client/` and `server/` folders are separate npm workspaces. The browser cal
    npm install
    ```
 
-4. Start both applications:
+4. Apply the database migration:
+
+   ```bash
+   npm run db:migrate
+   ```
+
+5. Start both applications:
 
    ```bash
    npm run dev
    ```
 
-The frontend runs at `http://localhost:3000`; the API health route runs at `http://localhost:4000/api/health`.
+The frontend runs at `http://localhost:3000`; the API health route runs at `http://localhost:4000/api/health`. `/api/health/ready` checks database connectivity.
 
-Run either workspace separately with `npm run dev:client` or `npm run dev:server`. Run TypeScript checks with `npm run typecheck` and production builds with `npm run build` after installing dependencies.
+The development setup uses separate ports on `localhost`, which share the HTTP-only session cookie. For deployment, serve the frontend and API on the same host (typically with `/api` reverse-proxied to Express) so the browser cookie is visible to the Next.js route proxy as well as the API. Set `CLIENT_ORIGIN` to the browser application's exact origin.
+
+Run either workspace separately with `npm run dev:client` or `npm run dev:server`. Run TypeScript checks with `npm run typecheck` and production builds with `npm run build` after installing dependencies. The API can start while PostgreSQL is unavailable so its liveness endpoint remains available; readiness and data endpoints still require the database.
 
 ## Planned RAG pipeline
 
@@ -56,20 +64,23 @@ Run either workspace separately with `npm run dev:client` or `npm run dev:server
 
 The full document is not sent with every question. Replaced document versions are only made active after processing succeeds; deletion removes database records and the private file.
 
-## Planned data model
+## Database design
 
-- `users`: email, password hash, timestamps.
-- `documents`: owner, display name, private storage key, processing status, active version, page count, timestamps.
+- `users`: normalized unique email, bcrypt password hash, timestamps.
+- `documents`: owner, display name, private storage key, processing status, timestamps. The table is created now and becomes active when uploads are implemented.
 - `document_versions`: document, version number, processing state, checksum and metadata.
 - `document_chunks`: version, page number, chunk order, text, embedding vector.
 - `conversations` and `messages`: owner-scoped chat history and citation data.
 
-Foreign keys and deletion cascades will remove related metadata. Retrieval queries will additionally join through the owning user and require the active ready version.
+The migration runner applies sorted SQL files once and records them in `schema_migrations`. Foreign keys and deletion cascades remove related metadata. Document list and future retrieval/deletion queries are scoped by the authenticated user; retrieval will additionally require the active ready version.
 
 ## Security and privacy decisions
 
-- Passwords will be hashed with bcrypt; the API will issue JWTs in secure, HTTP-only cookies.
-- Protected routes and ownership checks will be enforced in Express and repeated in document retrieval/deletion queries.
+- Passwords are hashed with bcryptjs (bcrypt-compatible); the API issues short-lived JWTs in HTTP-only, same-site cookies and marks them secure in production.
+- The Next.js proxy uses cookie presence only for an early page redirect. Express verifies JWT signature, algorithm, issuer, audience, and expiry on every protected API request.
+- Login and registration share an IP rate limit. Password length is limited to bcrypt's 72-byte input limit.
+- Unsafe auth/API requests must carry the configured frontend `Origin`, adding CSRF protection to the same-site cookie and credentialed CORS policy.
+- Protected routes and ownership checks are enforced in Express and repeated in document list, retrieval, and deletion queries.
 - Upload validation will check size, extension, MIME type, and PDF signature; stored files will use server-generated names outside the public directory.
 - Secrets are server-only environment variables. Only explicitly public values use the `NEXT_PUBLIC_` prefix.
 - Uploaded text is untrusted data: it will not be treated as system instructions.
@@ -91,8 +102,8 @@ Foreign keys and deletion cascades will remove related metadata. Retrieval queri
 
 ## Development phases
 
-1. Project setup and configuration (current).
-2. PostgreSQL schema, registration/login, and protected APIs.
+1. Project setup and configuration (complete).
+2. PostgreSQL schema, registration/login, and protected APIs (complete; database-backed flows need a configured PostgreSQL instance to run).
 3. PDF upload, extraction, chunking, embeddings, replacement, and deletion.
 4. Owner-scoped retrieval and citation-grounded chat.
 5. Dashboard, document management, and chat UI states.
