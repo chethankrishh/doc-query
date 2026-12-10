@@ -14,3 +14,5 @@
 ## Incorrect advice or generated code
 
 During Phase 2, the first migration-runner draft used `import.meta.url` to locate SQL files while the server TypeScript project compiles as CommonJS. TypeScript caught this with TS1470 during typechecking. The runner now resolves the migration directory from the server workspace's current working directory, matching how the npm workspace script runs. The typecheck then passed.
+
+When starting the API from its npm workspace, `dotenv/config` looked for `server/.env`, while setup instructions place `.env` at the repository root. The API failed before listening because `DATABASE_URL` and `JWT_SECRET` were missing. Startup now loads the root `.env` using a path derived from the server module location, then dynamically imports the app so environment validation runs afterward. Starting the dev API confirmed the fix: `/api/health` returns `200`; database readiness is still unavailable until PostgreSQL is configured.

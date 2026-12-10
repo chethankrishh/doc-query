@@ -1,11 +1,13 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { pool } from "./pool.js";
+import { join, resolve } from "node:path";
 
-const migrationsDirectory = join(process.cwd(), "migrations");
+dotenv.config({ path: resolve(__dirname, "../../.env") });
+
+const migrationsDirectory = resolve(__dirname, "../../migrations");
 
 async function migrate(): Promise<void> {
+  const { pool } = await import("./pool.js");
   const client = await pool.connect();
   try {
     await client.query("SELECT pg_advisory_lock($1)", [726309412]);
