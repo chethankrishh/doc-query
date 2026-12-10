@@ -32,8 +32,22 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
     next(error);
     return;
   }
-  const statusCode = typeof error === "object" && error !== null && "statusCode" in error
+  const databaseUnavailable = isDatabaseUnavailable(error);
+  const statusCode = databaseUnavailable ? 503 : typeof error === "object" && error !== null && "statusCode" in error
     && typeof error.statusCode === "number" ? error.statusCode : 500;
   if (statusCode >= 500) console.error("Unhandled API error", error);
-  response.status(statusCode).json({ error: statusCode >= 500 ? "Internal server error." : (error as Error).message });
+  const message = databaseUnavailable
+    ? "Database is unavailable. Check DATABASE_URL and ensure PostgreSQL is running."
+    : statusCode >= 500 ? "Internal server error." : (error as Error).message;
+  response.status(statusCode).json({ error: message });
 });
+
+function isDatabaseUnavailable(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("code" in error && typeof error.code === "string") {
+    if (["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET"].includes(error.code) || error.code.startsWith("08")) {
+      return true;
+    }
+  }
+  return "errors" in error && Array.isArray(error.errors) && error.errors.some(isDatabaseUnavailable);
+}
