@@ -69,6 +69,14 @@ export async function getConversation(userId: string, conversationId: string): P
   return result.rows[0] ? toConversation(result.rows[0]) : null;
 }
 
+export async function deleteConversationForUser(userId: string, conversationId: string): Promise<boolean> {
+  const result = await pool.query(
+    "DELETE FROM conversations WHERE id = $1 AND user_id = $2",
+    [conversationId, userId],
+  );
+  return result.rowCount === 1;
+}
+
 export async function getConversationHistory(userId: string, conversationId: string) {
   const conversation = await getConversation(userId, conversationId);
   if (!conversation) return null;

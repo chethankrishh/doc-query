@@ -35,6 +35,7 @@ export function DocumentChat() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [openingConversationId, setOpeningConversationId] = useState("");
+  const [deletingConversationId, setDeletingConversationId] = useState("");
   const [error, setError] = useState("");
 
   const refreshConversations = useCallback(async () => {
@@ -89,6 +90,28 @@ export function DocumentChat() {
     }
   }
 
+  async function deleteConversation(item: ConversationSummary) {
+    if (!window.confirm(`Permanently delete “${item.title}” and its messages?`)) return;
+
+    setDeletingConversationId(item.id);
+    setError("");
+    try {
+      await apiRequest(`/chat/conversations/${item.id}`, { method: "DELETE" });
+      setConversations((current) => current.filter((conversationItem) => conversationItem.id !== item.id));
+      if (conversation?.id === item.id) {
+        setConversation(null);
+        setMessages([]);
+        setQuestion("");
+        setSelectedIds(readyDocuments.map((document) => document.id));
+      }
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) router.replace("/login");
+      else setError(cause instanceof Error ? cause.message : "Unable to delete this conversation.");
+    } finally {
+      setDeletingConversationId("");
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = question.trim();
@@ -132,11 +155,11 @@ export function DocumentChat() {
   const readyDocuments = documents.filter((document) => document.status === "ready");
 
   return (
-    <main className="min-h-dvh px-3 py-4 sm:px-7 sm:py-6">
+    <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-7xl">
         <WorkspaceHeader active="chat" email={user?.email} onSignOut={() => void signOut()} />
 
-        <section className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+        <section className="page-content-enter mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Document assistant</p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Chat with your documents</h1>
@@ -149,7 +172,7 @@ export function DocumentChat() {
 
         {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">{error}</div>}
 
-        <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-5">
+        <div className="page-content-enter grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-5" style={{ animationDelay: "80ms" }}>
           <aside className="max-h-64 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm shadow-slate-200/40 sm:p-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
             <div className="flex items-center justify-between gap-2 px-1 pb-3">
               <div>
@@ -158,7 +181,7 @@ export function DocumentChat() {
               </div>
               <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500">{conversations.length}</span>
             </div>
-            <button type="button" disabled={Boolean(openingConversationId) || sending} onClick={startNewChat} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" disabled={Boolean(openingConversationId) || Boolean(deletingConversationId) || sending} onClick={startNewChat} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
               <span aria-hidden="true" className="text-lg leading-none">+</span> New conversation
             </button>
 
@@ -177,14 +200,15 @@ export function DocumentChat() {
                   {conversations.map((item) => {
                     const selected = conversation?.id === item.id;
                     const opening = openingConversationId === item.id;
+                    const deleting = deletingConversationId === item.id;
                     return (
-                      <li key={item.id}>
+                      <li key={item.id} className="group flex items-stretch gap-1">
                         <button
                           type="button"
-                          disabled={Boolean(openingConversationId)}
+                          disabled={Boolean(openingConversationId) || Boolean(deletingConversationId) || sending}
                           aria-current={selected ? "page" : undefined}
                           onClick={() => void openConversation(item)}
-                          className={`w-full rounded-xl border px-3 py-2.5 text-left transition disabled:cursor-wait disabled:opacity-70 ${selected ? "border-indigo-100 bg-indigo-50/80" : "border-transparent hover:border-slate-100 hover:bg-slate-50"}`}
+                          className={`min-w-0 flex-1 rounded-xl border px-3 py-2.5 text-left transition disabled:cursor-wait disabled:opacity-70 ${selected ? "border-indigo-100 bg-indigo-50/80" : "border-transparent hover:border-slate-100 hover:bg-slate-50"}`}
                         >
                           <span className="flex items-center gap-2">
                             <span className={`size-1.5 shrink-0 rounded-full ${selected ? "bg-indigo-500" : "bg-slate-300"}`} />
@@ -192,6 +216,16 @@ export function DocumentChat() {
                             {opening && <span className="size-3 shrink-0 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600 motion-reduce:animate-none" />}
                           </span>
                           <span className="mt-1.5 block truncate pl-3.5 text-xs text-slate-500">{item.preview || "No messages yet"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete conversation: ${item.title}`}
+                          title="Delete conversation"
+                          disabled={Boolean(openingConversationId) || Boolean(deletingConversationId) || sending}
+                          onClick={() => void deleteConversation(item)}
+                          className="my-auto grid size-9 shrink-0 place-items-center rounded-lg text-slate-400 opacity-100 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:opacity-100 disabled:cursor-wait disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                        >
+                          {deleting ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-rose-200 border-t-rose-600 motion-reduce:animate-none" /> : <TrashIcon />}
                         </button>
                       </li>
                     );
@@ -330,4 +364,8 @@ export function DocumentChat() {
 
 function AssistantIcon({ small = false }: { small?: boolean }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={small ? "size-4" : "size-5"}><path d="M6.75 3.75h7.5l4.5 4.5v12H6.75a1.5 1.5 0 0 1-1.5-1.5v-13.5a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M14.25 3.75v4.5h4.5M8.5 13h7M8.5 16h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function TrashIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-4"><path d="M4.5 7h15M9 7V4.5h6V7m3.5 0-.8 12.1a1.5 1.5 0 0 1-1.5 1.4H7.8a1.5 1.5 0 0 1-1.5-1.4L5.5 7m4 3.5v6m5-6v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }

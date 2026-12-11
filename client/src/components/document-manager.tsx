@@ -105,10 +105,10 @@ export function DocumentManager() {
 
   return (
     <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <WorkspaceHeader active="documents" email={user?.email} onSignOut={() => void signOut()} />
 
-        <section className="flex flex-col justify-between gap-5 py-10 sm:flex-row sm:items-end">
+        <section className="page-content-enter flex flex-col justify-between gap-5 py-10 sm:flex-row sm:items-end">
           <div>
             <Link href="/dashboard" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">← Dashboard</Link>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">Your documents</h1>
@@ -134,7 +134,7 @@ export function DocumentManager() {
         {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-label="Document list">
+        <section className="page-content-enter overflow-hidden rounded-xl border border-slate-200 bg-white" aria-label="Document list" style={{ animationDelay: "80ms" }}>
           {loading ? <p className="p-8 text-sm text-slate-500">Loading documents…</p> : documents.length === 0 ? (
             <div className="px-6 py-16 text-center">
               <p className="font-medium text-slate-800">No documents uploaded yet</p>

@@ -40,3 +40,7 @@ During the dashboard styling pass, Codex updated the workspace header, welcome p
 During the authentication-page styling pass, Codex refreshed the shared login/register layout for desktop and mobile, added an accessible show/hide password control, and clarified field and submit states without changing the authentication API. Client typecheck and production build passed; no browser screenshot test was available.
 
 During the chat and workspace-header pass, the first shared-component imports used `.js` extensions, which TypeScript accepted but Next.js Turbopack could not resolve. The production build exposed the mismatch; changing the client imports to extensionless paths fixed it. The client typecheck and production build then passed.
+
+In the account-menu follow-up, Codex moved the signed-in email and sign-out action into a user-icon dropdown shared by all workspace pages. The menu closes on outside click and Escape. A later polish added a higher stacking layer while open and short transitions that respect reduced-motion preferences. Client typecheck and production build passed; no browser interaction test was available.
+
+For the chat-history follow-up, Codex added a delete control beside each saved conversation and an authenticated, user-scoped DELETE API endpoint. The database's existing conversation-to-message foreign key cascades deletion to its messages. Deleting the currently open chat returns the interface to a new conversation. Typecheck and production build passed; no live endpoint integration test was run.

@@ -64,7 +64,7 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-7xl">
         <WorkspaceHeader active="dashboard" email={data?.user.email} onSignOut={() => void signOut()} />
 
-        <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 px-6 py-8 text-white shadow-xl shadow-indigo-950/10 sm:px-10 sm:py-10 lg:flex lg:min-h-64 lg:items-center lg:justify-between lg:px-12">
+        <section className="page-content-enter relative isolate overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 px-6 py-8 text-white shadow-xl shadow-indigo-950/10 sm:px-10 sm:py-10 lg:flex lg:min-h-64 lg:items-center lg:justify-between lg:px-12">
           <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-fuchsia-400/20 blur-3xl" />
           <div aria-hidden="true" className="absolute -bottom-28 right-1/4 -z-10 size-72 rounded-full bg-cyan-400/15 blur-3xl" />
           <div className="max-w-2xl">
@@ -93,7 +93,7 @@ export default function DashboardPage() {
 
         {error && <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
-        <section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Workspace overview">
+        <section className="page-content-enter mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Workspace overview" style={{ animationDelay: "70ms" }}>
           {stats.map((stat) => (
             <article key={stat.label} className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/40 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5">
               <div className="flex items-start justify-between gap-2">
@@ -106,7 +106,7 @@ export default function DashboardPage() {
           ))}
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
+        <section className="page-content-enter mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40" style={{ animationDelay: "140ms" }}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Your library</p>

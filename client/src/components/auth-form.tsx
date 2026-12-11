@@ -36,7 +36,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-40 size-96 rounded-full bg-indigo-200/40 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -right-20 size-[30rem] rounded-full bg-cyan-100/60 blur-3xl" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/10 lg:min-h-[660px] lg:grid-cols-[1fr_0.95fr]">
+      <div className="page-content-enter relative grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/10 lg:min-h-[660px] lg:grid-cols-[1fr_0.95fr]">
         <aside className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
           <div aria-hidden="true" className="absolute -right-24 top-16 size-80 rounded-full bg-fuchsia-400/20 blur-3xl" />
           <div aria-hidden="true" className="absolute -bottom-32 -left-24 size-80 rounded-full bg-cyan-400/15 blur-3xl" />

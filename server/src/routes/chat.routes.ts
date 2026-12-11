@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { askController, getConversationController, listConversationsController } from "../controllers/chat.controller.js";
+import { askController, deleteConversationController, getConversationController, listConversationsController } from "../controllers/chat.controller.js";
 import { requireAuth } from "../middleware/require-auth.js";
 import { requireClientOrigin } from "../middleware/require-client-origin.js";
 
@@ -18,4 +18,5 @@ const askLimiter = rateLimit({
 });
 chatRouter.get("/conversations", listConversationsController);
 chatRouter.get("/conversations/:conversationId", getConversationController);
+chatRouter.delete("/conversations/:conversationId", deleteConversationController);
 chatRouter.post("/", askLimiter, askController);

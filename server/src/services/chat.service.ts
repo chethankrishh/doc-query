@@ -1,6 +1,7 @@
 import { findReadyDocumentsForUser } from "../models/document.model.js";
 import {
   createConversation,
+  deleteConversationForUser,
   getConversationHistory,
   listConversations,
   saveExchange,
@@ -18,6 +19,10 @@ export async function loadUserConversation(userId: string, conversationId: strin
   const history = await getConversationHistory(userId, conversationId);
   if (!history) throw new HttpError(404, "Conversation not found.");
   return history;
+}
+
+export async function deleteUserConversation(userId: string, conversationId: string): Promise<boolean> {
+  return deleteConversationForUser(userId, conversationId);
 }
 
 export async function askAboutDocuments(input: {
