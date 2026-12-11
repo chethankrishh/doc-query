@@ -56,6 +56,7 @@ export default function DashboardPage() {
           <Link href="/" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
           <div className="flex items-center gap-4">
             {data && <span className="hidden text-sm text-slate-600 sm:block">{data.user.email}</span>}
+            <Link href="/documents" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Documents</Link>
             <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
               Sign out
             </button>
@@ -65,7 +66,7 @@ export default function DashboardPage() {
         <section className="py-10">
           <p className="text-sm font-medium text-indigo-600">YOUR WORKSPACE</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">Good to see you.</h1>
-          <p className="mt-2 text-slate-600">Your documents and their processing status will appear here.</p>
+          <p className="mt-2 text-slate-600">Manage PDFs and check their processing status in your private workspace.</p>
         </section>
 
         {error && <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
@@ -88,7 +89,8 @@ export default function DashboardPage() {
           {loading ? <p className="p-6 text-sm text-slate-500">Loading your workspace…</p> : documents.length === 0 ? (
             <div className="px-6 py-12 text-center">
               <p className="font-medium text-slate-800">Your workspace is ready</p>
-              <p className="mt-2 text-sm text-slate-500">Document upload is coming in Phase 3.</p>
+              <p className="mt-2 text-sm text-slate-500">Upload a PDF to begin building your searchable library.</p>
+              <Link href="/documents" className="mt-5 inline-flex rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Upload a document</Link>
             </div>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -101,6 +103,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </section>
+        {documents.length > 0 && <div className="mt-4 text-right"><Link href="/documents" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">Manage documents →</Link></div>}
       </div>
     </main>
   );

@@ -2,10 +2,12 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
+import multer from "multer";
 import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { documentRouter } from "./routes/document.routes.js";
+import { HttpError } from "./utils/http-error.js";
 
 export const app = express();
 
@@ -33,11 +35,18 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
     return;
   }
   const databaseUnavailable = isDatabaseUnavailable(error);
-  const statusCode = databaseUnavailable ? 503 : typeof error === "object" && error !== null && "statusCode" in error
+  const isUploadError = error instanceof multer.MulterError;
+  const statusCode = databaseUnavailable ? 503 : isUploadError
+    ? error.code === "LIMIT_FILE_SIZE" ? 413 : 400
+    : typeof error === "object" && error !== null && "statusCode" in error
     && typeof error.statusCode === "number" ? error.statusCode : 500;
   if (statusCode >= 500) console.error("Unhandled API error", error);
   const message = databaseUnavailable
     ? "Database is unavailable. Check DATABASE_URL and ensure PostgreSQL is running."
+    : isUploadError && error.code === "LIMIT_FILE_SIZE"
+      ? `PDF files must be no larger than ${env.MAX_UPLOAD_SIZE_MB} MB.`
+      : isUploadError ? "The upload request is invalid."
+    : error instanceof HttpError ? error.message
     : statusCode >= 500 ? "Internal server error." : (error as Error).message;
   response.status(statusCode).json({ error: message });
 });

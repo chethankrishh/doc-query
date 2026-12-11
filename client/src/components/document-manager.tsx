@@ -1,0 +1,205 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, apiRequest, uploadApiFile, type DocumentSummary, type SessionUser } from "@/lib/api";
+
+interface DocumentListResponse {
+  documents: DocumentSummary[];
+}
+
+export function DocumentManager() {
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [documents, setDocuments] = useState<DocumentSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const refreshDocuments = useCallback(async () => {
+    const result = await apiRequest<DocumentListResponse>("/documents");
+    setDocuments(result.documents);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiRequest<{ user: SessionUser }>("/auth/me"),
+      apiRequest<DocumentListResponse>("/documents"),
+    ]).then(([session, result]) => {
+      if (!active) return;
+      setUser(session.user);
+      setDocuments(result.documents);
+    }).catch((cause: unknown) => {
+      if (!active) return;
+      if (cause instanceof ApiError && cause.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      setError(cause instanceof Error ? cause.message : "Unable to load your documents.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [router]);
+
+  async function upload(file: File) {
+    setBusy("upload");
+    setError("");
+    setNotice("");
+    try {
+      await uploadApiFile<{ document: DocumentSummary }>("/documents", file);
+      await refreshDocuments();
+      setNotice(`${file.name} was processed and added to your workspace.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to upload this PDF.");
+      await refreshDocuments().catch(() => undefined);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function replace(document: DocumentSummary, file: File) {
+    setBusy(`replace:${document.id}`);
+    setError("");
+    setNotice("");
+    try {
+      await uploadApiFile(`/documents/${document.id}/file`, file, "PUT");
+      await refreshDocuments();
+      setNotice(`${document.name} was replaced with ${file.name}.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to replace this PDF.");
+      await refreshDocuments().catch(() => undefined);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function remove(document: DocumentSummary) {
+    if (!window.confirm(`Permanently delete “${document.name}” and its extracted content?`)) return;
+    setBusy(`delete:${document.id}`);
+    setError("");
+    setNotice("");
+    try {
+      await apiRequest(`/documents/${document.id}`, { method: "DELETE" });
+      setDocuments((current) => current.filter((item) => item.id !== document.id));
+      setNotice(`${document.name} and its stored content were deleted.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to delete this document.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function signOut() {
+    try {
+      await apiRequest("/auth/logout", { method: "POST", body: "{}" });
+      router.replace("/login");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to sign out.");
+    }
+  }
+
+  return (
+    <main className="min-h-screen px-5 py-8 sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex items-center justify-between border-b border-slate-200 pb-6">
+          <Link href="/dashboard" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
+          <div className="flex items-center gap-4">
+            {user && <span className="hidden text-sm text-slate-600 sm:block">{user.email}</span>}
+            <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
+              Sign out
+            </button>
+          </div>
+        </header>
+
+        <section className="flex flex-col justify-between gap-5 py-10 sm:flex-row sm:items-end">
+          <div>
+            <Link href="/dashboard" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">← Dashboard</Link>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">Your documents</h1>
+            <p className="mt-2 text-slate-600">Upload PDFs to extract and index their text for document chat.</p>
+          </div>
+          <label className={`inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+            {busy === "upload" ? "Processing PDF…" : "Upload PDF"}
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              disabled={Boolean(busy)}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void upload(file);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+        </section>
+
+        <p className="-mt-5 mb-6 text-xs text-slate-500">PDF only · up to 20 MB · text-based PDFs (scanned PDFs need OCR, not included yet)</p>
+        {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+        {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
+
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-label="Document list">
+          {loading ? <p className="p-8 text-sm text-slate-500">Loading documents…</p> : documents.length === 0 ? (
+            <div className="px-6 py-16 text-center">
+              <p className="font-medium text-slate-800">No documents uploaded yet</p>
+              <p className="mt-2 text-sm text-slate-500">Choose a PDF to begin. Its text will be split into page-referenced chunks and embedded.</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {documents.map((document) => (
+                <li key={document.id} className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-slate-900">{document.name}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {formatBytes(document.fileSizeBytes)} · {document.pageCount ?? "—"} pages · version {document.version} · {new Date(document.createdAt).toLocaleDateString()}
+                    </p>
+                    {document.status === "failed" && document.errorMessage && <p className="mt-2 text-xs text-red-700">{document.errorMessage}</p>}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className={`rounded-full px-2.5 py-1 text-xs capitalize ${statusStyle(document.status)}`}>{document.status}</span>
+                    <label className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+                      {busy === `replace:${document.id}` ? "Replacing…" : "Replace"}
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        className="sr-only"
+                        disabled={Boolean(busy)}
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          if (file) void replace(document, file);
+                          event.currentTarget.value = "";
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={Boolean(busy)}
+                      onClick={() => void remove(document)}
+                      className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      {busy === `delete:${document.id}` ? "Deleting…" : "Delete"}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function statusStyle(status: DocumentSummary["status"]): string {
+  if (status === "ready") return "bg-emerald-50 text-emerald-700";
+  if (status === "failed") return "bg-red-50 text-red-700";
+  return "bg-amber-50 text-amber-700";
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
