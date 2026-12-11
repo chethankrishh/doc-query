@@ -2,7 +2,7 @@
 
 Docquery is a document question-answering MVP. Users can upload PDFs, ask natural-language questions, and receive answers grounded in retrieved passages with source page citations.
 
-The project is being built incrementally for a 48-hour take-home assignment. Phases 1 through 4 implement setup, authentication, private PDF indexing, owner-scoped vector retrieval, and grounded chat. PDF indexing and chat require a Gemini API key; without one, uploads are safely marked failed and chat requests return a configuration error. Live Gemini calls have not been verified because the project owner does not yet have a key.
+The project is built incrementally for a 48-hour take-home assignment. It includes authentication, private PDF indexing, owner-scoped vector retrieval, and grounded chat. Synthetic-document scenarios have verified live Gemini processing, citations, abstention, ownership isolation, replacement, and deletion. Gemini still requires a valid API key, and the active project may hit free-tier quotas; see [AI_USAGE.md](AI_USAGE.md) for exactly what was verified.
 
 ## Technology stack
 
@@ -10,7 +10,7 @@ The project is being built incrementally for a 48-hour take-home assignment. Pha
 - **Backend:** Node.js, Express 5, TypeScript, REST APIs.
 - **Database:** PostgreSQL with pgvector for metadata, chunks, and vector similarity search.
 - **PDF extraction:** `pdfjs-dist`, extracting text one page at a time; basic column gaps are represented with separators. Complex tables and scanned PDFs may need OCR or manual correction.
-- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions and `gemini-3.1-flash-lite` for answers by default. Google currently lists both as available on its Free tier, but free usage still has project- and model-specific rate/token/daily limits. Check the active project's quota in AI Studio; selecting a free-tier model does not bypass exhausted limits or guarantee zero billing if the project is configured for paid usage.
+- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions and `gemini-3.1-flash-lite` for answers by default. Google currently lists both as available on its Free tier, but free usage still has project- and model-specific rate/token/daily limits. Check the active project's quota in AI Studio; selecting a free-tier model does not bypass exhausted limits or guarantee zero billing if the project is configured for paid usage ([pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)).
 - **File storage:** private server-side local storage in `server/storage/uploads` by default. Multi-instance deployment needs private object storage and durable volume configuration.
 
 ## Architecture
@@ -65,7 +65,7 @@ Run the backend's chunking checks with `npm run test:server`. They use Node's bu
 | `PORT` | Server | Express port; defaults to `4000`. |
 | `GEMINI_API_KEY` | Server | Secret key used for embeddings and answer generation. Leave blank until available. |
 | `GEMINI_EMBEDDING_MODEL` | Server | Embedding model; defaults to `gemini-embedding-001`. |
-| `GEMINI_GENERATION_MODEL` | Server | Answer model; defaults to `gemini-3.8-flash`. |
+| `GEMINI_GENERATION_MODEL` | Server | Answer model; defaults to `gemini-3.1-flash-lite`. |
 | `UPLOAD_DIR` | Server | Private local PDF directory; defaults to `./storage/uploads` relative to `server/`. |
 | `MAX_UPLOAD_SIZE_MB` | Server | Per-file upload cap; defaults to `20` MB and allows up to `50`. |
 | `NEXT_PUBLIC_API_URL` | Client | Express API base URL; defaults to `http://localhost:4000/api`. |
@@ -129,7 +129,7 @@ The migration runner applies sorted SQL files once and records them in `schema_m
 3. PDF upload, extraction, chunking, embeddings, replacement, and deletion (implemented and exercised with a live Gemini key).
 4. Owner-scoped retrieval, grounded chat, persistent conversation history, and chat UI (implemented and exercised with synthetic live scenarios).
 5. Deterministic chunking checks and synthetic live Gemini RAG scenarios (complete; see AI_USAGE.md for coverage and provider limits).
-6. Final submission review and documentation.
+6. Final submission review and documentation (complete).
 
 ## AI usage
 
