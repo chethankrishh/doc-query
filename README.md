@@ -2,7 +2,7 @@
 
 Docquery is a document question-answering MVP. Users can upload PDFs, ask natural-language questions, and receive answers grounded in retrieved passages with source page citations.
 
-The project is built incrementally for a 48-hour take-home assignment. It includes authentication, private PDF indexing, owner-scoped vector retrieval, and grounded chat. Synthetic-document scenarios have verified live Gemini processing, citations, abstention, ownership isolation, replacement, and deletion. Gemini still requires a valid API key, and the active project may hit free-tier quotas; see [AI_USAGE.md](AI_USAGE.md) for exactly what was verified.
+The project includes authentication, private PDF indexing, owner-scoped vector retrieval, and grounded chat. Synthetic-document scenarios have verified live Gemini processing, citations, abstention, ownership isolation, replacement, and deletion. Gemini still requires a valid API key, and the active project may hit free-tier quotas; see [AI_USAGE.md](AI_USAGE.md) for exactly what was verified.
 
 ## Technology stack
 
