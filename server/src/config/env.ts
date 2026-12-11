@@ -9,7 +9,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().max(604800).default(86400),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_EMBEDDING_MODEL: z.string().trim().min(1).default("gemini-embedding-001"),
-  GEMINI_GENERATION_MODEL: z.string().trim().min(1).default("gemini-3.8-flash"),
+  GEMINI_GENERATION_MODEL: z.string().trim().min(1).default("gemini-3.1-flash-lite"),
   UPLOAD_DIR: z.string().trim().min(1).default("./storage/uploads"),
   MAX_UPLOAD_SIZE_MB: z.coerce.number().int().positive().max(50).default(20),
 });

@@ -10,7 +10,7 @@ The project is being built incrementally for a 48-hour take-home assignment. Pha
 - **Backend:** Node.js, Express 5, TypeScript, REST APIs.
 - **Database:** PostgreSQL with pgvector for metadata, chunks, and vector similarity search.
 - **PDF extraction:** `pdfjs-dist`, extracting text one page at a time; basic column gaps are represented with separators. Complex tables and scanned PDFs may need OCR or manual correction.
-- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions and `gemini-3.8-flash` for answers. Model availability and free quotas can change; verify them in Google AI Studio before a demo.
+- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions and `gemini-3.1-flash-lite` for answers by default. Google currently lists both as available on its Free tier, but free usage still has project- and model-specific rate/token/daily limits. Check the active project's quota in AI Studio; selecting a free-tier model does not bypass exhausted limits or guarantee zero billing if the project is configured for paid usage.
 - **File storage:** private server-side local storage in `server/storage/uploads` by default. Multi-instance deployment needs private object storage and durable volume configuration.
 
 ## Architecture
@@ -100,6 +100,7 @@ The migration runner applies sorted SQL files once and records them in `schema_m
 - The Next.js proxy uses cookie presence only for an early page redirect. Express verifies JWT signature, algorithm, issuer, audience, and expiry on every protected API request.
 - Login and registration share an IP rate limit. Password length is limited to bcrypt's 72-byte input limit.
 - Chat generation is rate limited per authenticated user to 30 requests per 15 minutes.
+- Gemini 429 quota responses are not automatically retried, avoiding repeated requests against an exhausted free-tier limit. Transient 5xx service errors still receive bounded retries.
 - Unsafe auth/API requests must carry the configured frontend `Origin`, adding CSRF protection to the same-site cookie and credentialed CORS policy.
 - Protected routes and ownership checks are enforced in Express and repeated in document list, retrieval, and deletion queries.
 - Upload validation checks size, extension, MIME type, and PDF signature; files use server-generated names outside the public directory. Files stay in memory only up to the configured upload cap during synchronous processing.

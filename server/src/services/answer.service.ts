@@ -100,7 +100,7 @@ function parseModelAnswer(value: string): { answer: string; citations: string[] 
 
 function mapGeminiError(error: unknown): HttpError {
   const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : undefined;
-  if (status === 429) return new HttpError(429, "Gemini quota reached. Wait a little and retry your question.");
+  if (status === 429) return new HttpError(429, "Gemini quota or rate limit reached. Wait for the limit to reset, then try again. Check your active project’s model limits in Google AI Studio.");
   if (status !== undefined && status >= 500 && status <= 599) return new HttpError(502, "Gemini is temporarily unavailable. Try your question again shortly.");
   return new HttpError(502, "Gemini could not generate a grounded answer. Check the model configuration and retry.");
 }

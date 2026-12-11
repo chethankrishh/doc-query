@@ -56,13 +56,17 @@ async function withRetry<T>(operation: () => Promise<T>): Promise<T> {
     } catch (error) {
       const status = typeof error === "object" && error !== null && "status" in error
         ? Number(error.status) : undefined;
-      const retryable = status === 429 || (status !== undefined && status >= 500 && status <= 599);
+      const retryable = status !== undefined && status >= 500 && status <= 599;
       if (!retryable || attempt >= MAX_RETRIES) {
-        if (status === 429) throw new HttpError(429, "Gemini quota reached. Wait a little and retry processing this PDF.");
+        if (status === 429) throw new HttpError(429, geminiQuotaMessage());
         if (retryable) throw new HttpError(502, "Gemini is temporarily unavailable. Try this PDF again shortly.");
         throw error;
       }
       await new Promise((resolve) => setTimeout(resolve, 500 * (2 ** attempt)));
     }
   }
+}
+
+function geminiQuotaMessage(): string {
+  return "Gemini quota or rate limit reached. Wait for the limit to reset, then try again. Check your active project’s model limits in Google AI Studio.";
 }
