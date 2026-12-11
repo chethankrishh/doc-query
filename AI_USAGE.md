@@ -38,3 +38,5 @@ During the responsive frontend pass, Codex adjusted navigation wrapping, mobile 
 During the dashboard styling pass, Codex updated the workspace header, welcome panel, real document status metrics, and recent-document list while retaining the existing API data and actions. Client typecheck and production build passed; no browser screenshot test was available.
 
 During the authentication-page styling pass, Codex refreshed the shared login/register layout for desktop and mobile, added an accessible show/hide password control, and clarified field and submit states without changing the authentication API. Client typecheck and production build passed; no browser screenshot test was available.
+
+During the chat and workspace-header pass, the first shared-component imports used `.js` extensions, which TypeScript accepted but Next.js Turbopack could not resolve. The production build exposed the mismatch; changing the client imports to extensionless paths fixed it. The client typecheck and production build then passed.

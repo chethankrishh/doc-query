@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, apiRequest, uploadApiFile, type DocumentSummary, type SessionUser } from "@/lib/api";
+import { WorkspaceHeader } from "./workspace-header";
 
 interface DocumentListResponse {
   documents: DocumentSummary[];
@@ -105,16 +106,7 @@ export function DocumentManager() {
   return (
     <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-y-4 border-b border-slate-200 pb-5 sm:pb-6">
-          <Link href="/dashboard" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
-            {user && <span className="hidden text-sm text-slate-600 sm:block">{user.email}</span>}
-            <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:bg-white">Chat</Link>
-            <button onClick={signOut} className="min-h-11 rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:bg-white">
-              Sign out
-            </button>
-          </div>
-        </header>
+        <WorkspaceHeader active="documents" email={user?.email} onSignOut={() => void signOut()} />
 
         <section className="flex flex-col justify-between gap-5 py-10 sm:flex-row sm:items-end">
           <div>

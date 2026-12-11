@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, apiRequest, type DocumentSummary, type SessionUser } from "@/lib/api";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 interface DashboardData {
   user: SessionUser;
@@ -61,23 +62,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/dashboard" className="group inline-flex items-center gap-3 rounded-lg" aria-label="Docquery dashboard">
-            <span className="grid size-10 place-items-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-200 transition group-hover:bg-indigo-700">
-              <BrandIcon />
-            </span>
-            <span className="text-base font-bold tracking-tight text-slate-900">docquery</span>
-          </Link>
-
-          <nav aria-label="Workspace navigation" className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            {data && <span className="mr-2 hidden max-w-56 truncate text-sm text-slate-500 md:block">{data.user.email}</span>}
-            <Link href="/documents" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-              <span aria-hidden="true" className="text-base leading-none">+</span> Add documents
-            </Link>
-            <Link href="/chat" className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700">Open chat</Link>
-            <button onClick={signOut} className="min-h-11 rounded-xl px-3 text-sm font-medium text-slate-500 transition hover:bg-white hover:text-slate-800">Sign out</button>
-          </nav>
-        </header>
+        <WorkspaceHeader active="dashboard" email={data?.user.email} onSignOut={() => void signOut()} />
 
         <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 px-6 py-8 text-white shadow-xl shadow-indigo-950/10 sm:px-10 sm:py-10 lg:flex lg:min-h-64 lg:items-center lg:justify-between lg:px-12">
           <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-fuchsia-400/20 blur-3xl" />
@@ -174,10 +159,6 @@ function MetricIcon({ kind }: { kind: string }) {
   };
 
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">{paths[kind] ?? paths.files}</svg>;
-}
-
-function BrandIcon() {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5"><path d="M6.75 3.75h7.5l4.5 4.5v12H6.75a1.5 1.5 0 0 1-1.5-1.5v-13.5a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M14.25 3.75v4.5h4.5M8.5 13h7M8.5 16h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 function PdfIcon() {
