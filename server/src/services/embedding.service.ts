@@ -35,6 +35,20 @@ export async function embedDocumentChunks(texts: string[]): Promise<number[][]> 
   return vectors;
 }
 
+export async function embedQuestion(question: string): Promise<number[]> {
+  const client = getClient();
+  const response = await withRetry(() => client.models.embedContent({
+    model: env.GEMINI_EMBEDDING_MODEL,
+    contents: question,
+    config: { taskType: "RETRIEVAL_QUERY", outputDimensionality: EMBEDDING_DIMENSIONS, autoTruncate: false },
+  }));
+  const vector = response.embeddings?.[0]?.values;
+  if (!vector || vector.length !== EMBEDDING_DIMENSIONS) {
+    throw new HttpError(502, "Gemini returned an unexpected question embedding. Please try again.");
+  }
+  return vector;
+}
+
 async function withRetry<T>(operation: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
     try {

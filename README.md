@@ -1,28 +1,28 @@
 # Docquery
 
-Docquery is a document question-answering MVP. Users will be able to upload PDFs, ask natural-language questions, and receive answers grounded in retrieved passages with source page citations.
+Docquery is a document question-answering MVP. Users can upload PDFs, ask natural-language questions, and receive answers grounded in retrieved passages with source page citations.
 
-The project is being built incrementally for a 48-hour take-home assignment. Phase 1 setup and Phase 2 authentication are implemented. Phase 3 adds authenticated PDF upload, page-aware extraction, chunking, Gemini embeddings, document listing, replacement, and deletion. Embedding requests require a Gemini API key; without one, uploads are safely marked failed. Grounded chat is Phase 4.
+The project is being built incrementally for a 48-hour take-home assignment. Phases 1 through 4 implement setup, authentication, private PDF indexing, owner-scoped vector retrieval, and grounded chat. PDF indexing and chat require a Gemini API key; without one, uploads are safely marked failed and chat requests return a configuration error. Live Gemini calls have not been verified because the project owner does not yet have a key.
 
-## Planned stack
+## Technology stack
 
 - **Frontend:** Next.js App Router, React, TypeScript, Tailwind CSS.
 - **Backend:** Node.js, Express 5, TypeScript, REST APIs.
 - **Database:** PostgreSQL with pgvector for metadata, chunks, and vector similarity search.
 - **PDF extraction:** `pdfjs-dist`, extracting text one page at a time; basic column gaps are represented with separators. Complex tables and scanned PDFs may need OCR or manual correction.
-- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions. Grounded answer generation will use Gemini in Phase 4. Model availability and free quotas can change; verify them in Google AI Studio before a demo.
+- **AI:** Gemini API `gemini-embedding-001` embeddings at 768 dimensions and `gemini-3.8-flash` for answers. Model availability and free quotas can change; verify them in Google AI Studio before a demo.
 - **File storage:** private server-side local storage in `server/storage/uploads` by default. Multi-instance deployment needs private object storage and durable volume configuration.
 
 ## Architecture
 
-The `client/` and `server/` folders are separate npm workspaces. The browser calls REST endpoints in Express; API secrets and file storage remain on the server. Express routes will delegate to controllers and services. Database access and retrieval will be scoped to the authenticated user. The frontend will not connect directly to PostgreSQL or Gemini.
+The `client/` and `server/` folders are separate npm workspaces. The browser calls REST endpoints in Express; API secrets and file storage remain on the server. Express routes delegate to controllers and services. Database access and retrieval are scoped to the authenticated user. The frontend does not connect directly to PostgreSQL or Gemini.
 
 ## Requirements
 
 - Node.js 22.18 or newer (the current server runtime is Node.js 26).
 - npm.
 - PostgreSQL with the `vector` extension. The database role must be allowed to create the extension during the initial migration.
-- A Gemini API key for document embedding and the upcoming answer-generation phase. Without one, PDF processing is reported as failed until `GEMINI_API_KEY` is configured and the server is restarted.
+- A Gemini API key for document embedding and answer generation. Without one, PDF processing is reported as failed and chat asks return a configuration error until `GEMINI_API_KEY` is configured and the server is restarted.
 
 ## Setup
 
@@ -52,15 +52,33 @@ The development setup uses separate ports on `localhost`, which share the HTTP-o
 
 Run either workspace separately with `npm run dev:client` or `npm run dev:server`. Run TypeScript checks with `npm run typecheck` and production builds with `npm run build` after installing dependencies. The API can start while PostgreSQL is unavailable so its liveness endpoint remains available; readiness and data endpoints still require the database.
 
-## RAG pipeline (document indexing; question answering is Phase 4)
+## Environment variables
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Server | PostgreSQL connection string. |
+| `JWT_SECRET` | Server | Random signing secret, at least 32 characters. |
+| `JWT_EXPIRES_IN_SECONDS` | Server | Session duration; defaults to 86,400 seconds. |
+| `CLIENT_ORIGIN` | Server | Exact allowed browser origin; defaults to `http://localhost:3000`. |
+| `PORT` | Server | Express port; defaults to `4000`. |
+| `GEMINI_API_KEY` | Server | Secret key used for embeddings and answer generation. Leave blank until available. |
+| `GEMINI_EMBEDDING_MODEL` | Server | Embedding model; defaults to `gemini-embedding-001`. |
+| `GEMINI_GENERATION_MODEL` | Server | Answer model; defaults to `gemini-3.8-flash`. |
+| `UPLOAD_DIR` | Server | Private local PDF directory; defaults to `./storage/uploads` relative to `server/`. |
+| `MAX_UPLOAD_SIZE_MB` | Server | Per-file upload cap; defaults to `20` MB and allows up to `50`. |
+| `NEXT_PUBLIC_API_URL` | Client | Express API base URL; defaults to `http://localhost:4000/api`. |
+
+The root `.env.example` and `client/.env.example` list the supported settings. Keep actual keys and connection strings in ignored local environment files.
+
+## RAG pipeline
 
 1. Accept and validate a PDF upload.
 2. Extract text by page and retain page and document metadata.
 3. Split page text into overlapping, meaningful chunks.
 4. Generate one embedding per chunk and persist it with its document and page references.
-5. (Phase 4) Embed a user's question and retrieve the most similar chunks from only that user's ready documents.
-6. (Phase 4) Send the question and a bounded set of retrieved passages to Gemini with instructions to treat passages as untrusted evidence and to abstain when they do not support an answer.
-7. (Phase 4) Return the answer with citations linked to the retrieved documents and pages.
+5. Embed a user's question and retrieve up to six most similar chunks from only that user's selected, ready documents and current document versions.
+6. Send the question and bounded passages to Gemini with instructions to treat passages as untrusted evidence and abstain when they do not support an answer.
+7. Validate the model's JSON answer and source IDs against the retrieved chunks, then return cited document names and page numbers. An empty or unverifiable citation set becomes a clear not-found response or safe error.
 
 The full document is not sent with every question. Replaced document versions become active in one database transaction after extraction and embedding succeed; old chunks are deleted in that transaction and old files are removed through a durable cleanup outbox. Deletion cascades through chunks and metadata and queues the private file for removal. Failed replacements leave the previous version intact.
 
@@ -70,15 +88,16 @@ The full document is not sent with every question. Replaced document versions be
 - `documents`: owner, display name, private storage key, file size, page count, processing status, active version, model and error metadata.
 - `document_chunks`: owner and document foreign keys, version, page number, chunk order, text, and 768-dimensional embedding vector. An HNSW cosine index supports similarity retrieval.
 - `document_file_deletions`: transactional cleanup outbox so database deletion/replacement can commit before retryable filesystem cleanup.
-- `conversations` and `messages`: owner-scoped chat history and citation data.
+- `conversations` and `messages`: owner-scoped chat history and citation data. History access is filtered by owner; deleting a document removes conversations that selected it.
 
-The migration runner applies sorted SQL files once and records them in `schema_migrations`. Foreign keys and deletion cascades remove related metadata. Every document read, replacement, and deletion checks the authenticated owner; chunk rows carry the same owner ID and a composite foreign key. Retrieval will additionally require the active ready version.
+The migration runner applies sorted SQL files once and records them in `schema_migrations`. Foreign keys and deletion cascades remove related metadata. Every document read, replacement, deletion, conversation read, and retrieval query checks the authenticated owner; chunk rows carry the same owner ID and a composite foreign key. Retrieval also requires the active ready version.
 
 ## Security and privacy decisions
 
 - Passwords are hashed with bcryptjs (bcrypt-compatible); the API issues short-lived JWTs in HTTP-only, same-site cookies and marks them secure in production.
 - The Next.js proxy uses cookie presence only for an early page redirect. Express verifies JWT signature, algorithm, issuer, audience, and expiry on every protected API request.
 - Login and registration share an IP rate limit. Password length is limited to bcrypt's 72-byte input limit.
+- Chat generation is rate limited per authenticated user to 30 requests per 15 minutes.
 - Unsafe auth/API requests must carry the configured frontend `Origin`, adding CSRF protection to the same-site cookie and credentialed CORS policy.
 - Protected routes and ownership checks are enforced in Express and repeated in document list, retrieval, and deletion queries.
 - Upload validation checks size, extension, MIME type, and PDF signature; files use server-generated names outside the public directory. Files stay in memory only up to the configured upload cap during synchronous processing.
@@ -103,11 +122,11 @@ The migration runner applies sorted SQL files once and records them in `schema_m
 ## Development phases
 
 1. Project setup and configuration (complete).
-2. PostgreSQL schema, registration/login, and protected APIs (complete; database-backed flows need a configured PostgreSQL instance to run).
+2. PostgreSQL schema, registration/login, and protected APIs (complete; requires a configured PostgreSQL instance).
 3. PDF upload, extraction, chunking, embeddings, replacement, and deletion (implemented; live embedding requires `GEMINI_API_KEY`).
-4. Owner-scoped retrieval and citation-grounded chat.
-5. Dashboard, document management, and chat UI states.
-6. End-to-end scenario verification and submission documentation.
+4. Owner-scoped retrieval, grounded chat, persistent conversation history, and chat UI (implemented; live Gemini calls require `GEMINI_API_KEY`).
+5. Full successful-processing, retrieval-quality, and model-grounding verification after a key is configured.
+6. Final submission review and documentation.
 
 ## AI usage
 

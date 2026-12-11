@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { documentRouter } from "./routes/document.routes.js";
+import { chatRouter } from "./routes/chat.routes.js";
 import { HttpError } from "./utils/http-error.js";
 
 export const app = express();
@@ -28,6 +29,7 @@ app.get("/api/health/ready", async (_request, response) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/documents", documentRouter);
+app.use("/api/chat", chatRouter);
 
 app.use((error: unknown, _request: express.Request, response: express.Response, next: express.NextFunction) => {
   if (response.headersSent) {

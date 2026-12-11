@@ -57,6 +57,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-4">
             {data && <span className="hidden text-sm text-slate-600 sm:block">{data.user.email}</span>}
             <Link href="/documents" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Documents</Link>
+            <Link href="/chat" className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-white">Chat</Link>
             <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
               Sign out
             </button>
@@ -103,7 +104,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </section>
-        {documents.length > 0 && <div className="mt-4 text-right"><Link href="/documents" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">Manage documents →</Link></div>}
+        {documents.length > 0 && <div className="mt-4 flex justify-end gap-4"><Link href="/documents" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">Manage documents</Link><Link href="/chat" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">Ask your documents</Link></div>}
       </div>
     </main>
   );

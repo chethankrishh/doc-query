@@ -8,6 +8,8 @@ export interface ExtractedPdf {
   pages: ExtractedPage[];
 }
 
+const MAX_EXTRACTED_CHARACTERS = 3_200_000;
+
 export async function extractPdfText(buffer: Buffer): Promise<ExtractedPdf> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = pdfjs.getDocument({
@@ -46,6 +48,7 @@ export async function extractPdfText(buffer: Buffer): Promise<ExtractedPdf> {
 
       text = text.replace(/[\t ]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       extractedCharacters += text.length;
+      if (extractedCharacters > MAX_EXTRACTED_CHARACTERS) throw new Error("PDF text limit exceeded.");
       if (text) pages.push({ pageNumber, text });
       page.cleanup();
     }

@@ -80,6 +80,15 @@ export async function findDocumentByIdForUser(documentId: string, userId: string
   return result.rows[0] ? toRecord(result.rows[0]) : null;
 }
 
+export async function findReadyDocumentsForUser(documentIds: string[], userId: string): Promise<Array<{ id: string; name: string; status: DocumentStatus }>> {
+  const result = await pool.query<{ id: string; original_name: string; status: DocumentStatus }>(
+    `SELECT id, original_name, status FROM documents
+     WHERE id = ANY($1::uuid[]) AND user_id = $2`,
+    [documentIds, userId],
+  );
+  return result.rows.map((row) => ({ id: row.id, name: row.original_name, status: row.status }));
+}
+
 export async function createProcessingDocument(input: {
   userId: string;
   originalName: string;
@@ -189,6 +198,7 @@ export async function deleteDocumentForUser(documentId: string, userId: string):
       return false;
     }
     await queueFileDeletionInTransaction(client, current.rows[0].storage_key);
+    await client.query("DELETE FROM conversations WHERE user_id = $1 AND $2 = ANY(document_ids)", [userId, documentId]);
     await client.query("DELETE FROM documents WHERE id = $1 AND user_id = $2", [documentId, userId]);
     await client.query("COMMIT");
     return true;

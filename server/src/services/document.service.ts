@@ -141,6 +141,9 @@ async function safelyExtractPdf(buffer: Buffer) {
     if (error instanceof Error && error.message === "PDF page limit exceeded.") {
       throw new HttpError(413, "This PDF is too long for the current MVP limit of 2,000 pages.");
     }
+    if (error instanceof Error && error.message === "PDF text limit exceeded.") {
+      throw new HttpError(413, "This PDF contains too much extracted text for the current MVP limit. Split it into smaller files.");
+    }
     throw new HttpError(422, "This PDF could not be read. It may be damaged or password-protected.");
   }
 }

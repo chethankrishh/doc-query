@@ -24,6 +24,30 @@ export interface DocumentSummary {
   errorMessage: string | null;
 }
 
+export interface CitationSource {
+  sourceId: string;
+  documentId: string;
+  documentName: string;
+  pageNumber: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  sources: CitationSource[];
+  createdAt: string;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  documentIds: string[];
+  createdAt: string;
+  updatedAt: string;
+  preview: string;
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {

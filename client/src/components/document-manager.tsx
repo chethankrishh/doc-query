@@ -109,6 +109,7 @@ export function DocumentManager() {
           <Link href="/dashboard" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
           <div className="flex items-center gap-4">
             {user && <span className="hidden text-sm text-slate-600 sm:block">{user.email}</span>}
+            <Link href="/chat" className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">Chat</Link>
             <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
               Sign out
             </button>
