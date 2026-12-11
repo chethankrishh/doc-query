@@ -22,7 +22,7 @@ export async function embedDocumentChunks(texts: string[]): Promise<number[][]> 
     const response = await withRetry(() => client.models.embedContent({
       model: env.GEMINI_EMBEDDING_MODEL,
       contents: batch,
-      config: { taskType: "RETRIEVAL_DOCUMENT", outputDimensionality: EMBEDDING_DIMENSIONS, autoTruncate: false },
+      config: { taskType: "RETRIEVAL_DOCUMENT", outputDimensionality: EMBEDDING_DIMENSIONS },
     }));
     const embeddings = response.embeddings?.map((embedding) => embedding.values ?? []) ?? [];
 
@@ -40,7 +40,7 @@ export async function embedQuestion(question: string): Promise<number[]> {
   const response = await withRetry(() => client.models.embedContent({
     model: env.GEMINI_EMBEDDING_MODEL,
     contents: question,
-    config: { taskType: "RETRIEVAL_QUERY", outputDimensionality: EMBEDDING_DIMENSIONS, autoTruncate: false },
+    config: { taskType: "RETRIEVAL_QUERY", outputDimensionality: EMBEDDING_DIMENSIONS },
   }));
   const vector = response.embeddings?.[0]?.values;
   if (!vector || vector.length !== EMBEDDING_DIMENSIONS) {

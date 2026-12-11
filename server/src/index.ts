@@ -1,7 +1,4 @@
-import dotenv from "dotenv";
-import { resolve } from "node:path";
-
-dotenv.config({ path: resolve(__dirname, "../../.env") });
+import "./config/load-env.js";
 
 const port = Number(process.env.PORT ?? 4000);
 

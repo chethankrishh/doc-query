@@ -125,9 +125,9 @@ The migration runner applies sorted SQL files once and records them in `schema_m
 
 1. Project setup and configuration (complete).
 2. PostgreSQL schema, registration/login, and protected APIs (complete; requires a configured PostgreSQL instance).
-3. PDF upload, extraction, chunking, embeddings, replacement, and deletion (implemented; live embedding requires `GEMINI_API_KEY`).
-4. Owner-scoped retrieval, grounded chat, persistent conversation history, and chat UI (implemented; live Gemini calls require `GEMINI_API_KEY`).
-5. Add deterministic chunking checks (complete); full successful-processing, retrieval-quality, and model-grounding verification still needs a Gemini key and real PDFs.
+3. PDF upload, extraction, chunking, embeddings, replacement, and deletion (implemented and exercised with a live Gemini key).
+4. Owner-scoped retrieval, grounded chat, persistent conversation history, and chat UI (implemented and exercised with synthetic live scenarios).
+5. Deterministic chunking checks and synthetic live Gemini RAG scenarios (complete; see AI_USAGE.md for coverage and provider limits).
 6. Final submission review and documentation.
 
 ## AI usage
