@@ -36,3 +36,5 @@ After the owner reported Gemini quota errors, I checked Google's current rate-li
 During the responsive frontend pass, Codex adjusted navigation wrapping, mobile chat-history sizing, touch target heights, long-message wrapping, and dynamic viewport sizing, and corrected the landing-page copy to match the implemented features. Typecheck and production build passed. A browser-based visual check at physical device widths was not available during this pass.
 
 During the dashboard styling pass, Codex updated the workspace header, welcome panel, real document status metrics, and recent-document list while retaining the existing API data and actions. Client typecheck and production build passed; no browser screenshot test was available.
+
+During the authentication-page styling pass, Codex refreshed the shared login/register layout for desktop and mobile, added an accessible show/hide password control, and clarified field and submit states without changing the authentication API. Client typecheck and production build passed; no browser screenshot test was available.
