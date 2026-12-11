@@ -126,19 +126,19 @@ export function DocumentChat() {
   const readyDocuments = documents.filter((document) => document.status === "ready");
 
   return (
-    <main className="min-h-screen px-4 py-5 sm:px-7">
+    <main className="min-h-dvh px-3 py-4 sm:px-7 sm:py-5">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-y-3 border-b border-slate-200 pb-4 sm:mb-5">
           <Link href="/dashboard" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
             {user && <span className="hidden text-sm text-slate-600 sm:block">{user.email}</span>}
-            <Link href="/documents" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700">Documents</Link>
-            <button onClick={signOut} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700">Sign out</button>
+            <Link href="/documents" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700">Documents</Link>
+            <button onClick={signOut} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700">Sign out</button>
           </div>
         </header>
 
-        <div className="grid min-h-[calc(100vh-8rem)] gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="grid min-h-[calc(100dvh-7rem)] gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-5">
+          <aside className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:sticky lg:top-5 lg:max-h-[calc(100dvh-2.5rem)]">
             <button type="button" onClick={startNewChat} className="w-full rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">New conversation</button>
             <h2 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-slate-500">Recent conversations</h2>
             {loading ? <p className="py-3 text-sm text-slate-500">Loading...</p> : conversations.length === 0 ? (
@@ -157,7 +157,7 @@ export function DocumentChat() {
             )}
           </aside>
 
-          <section className="flex min-h-[70vh] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <section className="flex min-h-[65dvh] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:min-h-[calc(100dvh-8rem)]">
             <div className="border-b border-slate-100 px-5 py-4">
               <h1 className="text-lg font-semibold text-slate-900">Chat with your documents</h1>
               <p className="mt-1 text-sm text-slate-500">Answers use retrieved passages and cite their source pages.</p>
@@ -204,11 +204,11 @@ export function DocumentChat() {
               ) : messages.map((message) => (
                 <article key={message.id} className={`max-w-3xl ${message.role === "user" ? "ml-auto" : "mr-auto"}`}>
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{message.role === "user" ? "You" : "Docquery"}</p>
-                  <div className={`whitespace-pre-wrap rounded-xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-800"}`}>{message.content}</div>
+                  <div className={`break-words whitespace-pre-wrap rounded-xl px-4 py-3 text-sm leading-6 [overflow-wrap:anywhere] ${message.role === "user" ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-800"}`}>{message.content}</div>
                   {message.sources.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {message.sources.map((source) => (
-                        <span key={`${message.id}-${source.sourceId}`} className="rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs text-indigo-800">
+                        <span key={`${message.id}-${source.sourceId}`} className="max-w-full break-words whitespace-normal rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs text-indigo-800">
                           {source.documentName} - page {source.pageNumber}
                         </span>
                       ))}
@@ -221,7 +221,7 @@ export function DocumentChat() {
 
             <form onSubmit={sendMessage} className="border-t border-slate-100 p-4 sm:p-5">
               <label htmlFor="question" className="sr-only">Ask a question about selected documents</label>
-              <div className="flex items-end gap-3">
+              <div className="flex items-end gap-2 sm:gap-3">
                 <textarea
                   id="question"
                   value={question}
@@ -232,10 +232,10 @@ export function DocumentChat() {
                   maxLength={2_000}
                   rows={2}
                   placeholder="Ask a question about your documents..."
-                  className="min-h-12 flex-1 resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="min-h-12 min-w-0 flex-1 resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   disabled={sending || loading}
                 />
-                <button type="submit" disabled={sending || loading || !question.trim()} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">Send</button>
+                <button type="submit" disabled={sending || loading || !question.trim()} className="min-h-12 shrink-0 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4">Send</button>
               </div>
               <p className="mt-2 text-xs text-slate-400">Enter to send, Shift+Enter for a new line</p>
             </form>

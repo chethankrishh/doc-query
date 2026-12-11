@@ -103,14 +103,14 @@ export function DocumentManager() {
   }
 
   return (
-    <main className="min-h-screen px-5 py-8 sm:px-8">
+    <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-slate-200 pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-y-4 border-b border-slate-200 pb-5 sm:pb-6">
           <Link href="/dashboard" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
-          <div className="flex items-center gap-4">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
             {user && <span className="hidden text-sm text-slate-600 sm:block">{user.email}</span>}
-            <Link href="/chat" className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">Chat</Link>
-            <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
+            <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:bg-white">Chat</Link>
+            <button onClick={signOut} className="min-h-11 rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:bg-white">
               Sign out
             </button>
           </div>
@@ -122,7 +122,7 @@ export function DocumentManager() {
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">Your documents</h1>
             <p className="mt-2 text-slate-600">Upload PDFs to extract and index their text for document chat.</p>
           </div>
-          <label className={`inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 sm:w-auto ${busy ? "pointer-events-none opacity-60" : ""}`}>
             {busy === "upload" ? "Processing PDF…" : "Upload PDF"}
             <input
               type="file"
@@ -159,9 +159,9 @@ export function DocumentManager() {
                     </p>
                     {document.status === "failed" && document.errorMessage && <p className="mt-2 text-xs text-red-700">{document.errorMessage}</p>}
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-1 text-xs capitalize ${statusStyle(document.status)}`}>{document.status}</span>
-                    <label className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+                    <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 ${busy ? "pointer-events-none opacity-60" : ""}`}>
                       {busy === `replace:${document.id}` ? "Replacing…" : "Replace"}
                       <input
                         type="file"
@@ -179,7 +179,7 @@ export function DocumentManager() {
                       type="button"
                       disabled={Boolean(busy)}
                       onClick={() => void remove(document)}
-                      className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="min-h-11 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                     >
                       {busy === `delete:${document.id}` ? "Deleting…" : "Delete"}
                     </button>

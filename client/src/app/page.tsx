@@ -8,7 +8,7 @@ export default function HomePage() {
         </h1>
         <p className="mt-4 max-w-xl leading-7 text-slate-600">
           A private workspace for asking questions and finding answers grounded in your PDFs.
-          Authentication and document workflows are coming in the next phases.
+          Sign in, upload your PDFs, and ask questions backed by cited source pages.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="/register" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">

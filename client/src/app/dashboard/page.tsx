@@ -50,15 +50,15 @@ export default function DashboardPage() {
   const processingCount = documents.filter((document) => document.status === "processing").length;
 
   return (
-    <main className="min-h-screen px-5 py-8 sm:px-8">
+    <main className="min-h-dvh px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-slate-200 pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-y-4 border-b border-slate-200 pb-5 sm:pb-6">
           <Link href="/" className="text-sm font-bold tracking-wide text-indigo-600">DOCQUERY</Link>
-          <div className="flex items-center gap-4">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
             {data && <span className="hidden text-sm text-slate-600 sm:block">{data.user.email}</span>}
-            <Link href="/documents" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Documents</Link>
-            <Link href="/chat" className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-white">Chat</Link>
-            <button onClick={signOut} className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-white">
+            <Link href="/documents" className="inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-3.5 text-sm font-semibold text-white hover:bg-indigo-700">Documents</Link>
+            <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3.5 text-sm font-semibold text-slate-700 hover:bg-white">Chat</Link>
+            <button onClick={signOut} className="min-h-11 rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:bg-white">
               Sign out
             </button>
           </div>
@@ -66,7 +66,7 @@ export default function DashboardPage() {
 
         <section className="py-10">
           <p className="text-sm font-medium text-indigo-600">YOUR WORKSPACE</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">Good to see you.</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Good to see you.</h1>
           <p className="mt-2 text-slate-600">Manage PDFs and check their processing status in your private workspace.</p>
         </section>
 
