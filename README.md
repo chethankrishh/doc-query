@@ -52,6 +52,8 @@ The development setup uses separate ports on `localhost`, which share the HTTP-o
 
 Run either workspace separately with `npm run dev:client` or `npm run dev:server`. Run TypeScript checks with `npm run typecheck` and production builds with `npm run build` after installing dependencies. The API can start while PostgreSQL is unavailable so its liveness endpoint remains available; readiness and data endpoints still require the database.
 
+Run the backend's chunking checks with `npm run test:server`. They use Node's built-in test runner and cover page attribution, page boundaries, overlap, and blank-page handling; they do not replace integration checks against PostgreSQL or live Gemini calls.
+
 ## Environment variables
 
 | Variable | Used by | Purpose |
@@ -125,7 +127,7 @@ The migration runner applies sorted SQL files once and records them in `schema_m
 2. PostgreSQL schema, registration/login, and protected APIs (complete; requires a configured PostgreSQL instance).
 3. PDF upload, extraction, chunking, embeddings, replacement, and deletion (implemented; live embedding requires `GEMINI_API_KEY`).
 4. Owner-scoped retrieval, grounded chat, persistent conversation history, and chat UI (implemented; live Gemini calls require `GEMINI_API_KEY`).
-5. Full successful-processing, retrieval-quality, and model-grounding verification after a key is configured.
+5. Add deterministic chunking checks (complete); full successful-processing, retrieval-quality, and model-grounding verification still needs a Gemini key and real PDFs.
 6. Final submission review and documentation.
 
 ## AI usage
